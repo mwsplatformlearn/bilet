@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Билет оплачен</title>
+<style>
+  :root { --bg: #f3f5f8; --card: #ffffff; --ink: #1b2230; --muted: #6c7788; --ok: #1faa59; --ok-soft: #e6f6ed; --line: #e4e8ef; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11151c; --card: #1b212b; --ink: #eef1f6; --muted: #99a4b4; --ok: #3ccf7c; --ok-soft: #173426; --line: #2b3341; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink);
+         font: 17px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .wrap { width: 100%; max-width: 400px; text-align: center; }
+  .badge { width: 132px; height: 132px; margin: 0 auto 22px; border-radius: 50%; background: var(--ok-soft);
+           display: grid; place-items: center; }
+  .badge svg { width: 96px; height: 96px; }
+  .ring { fill: none; stroke: var(--ok); stroke-width: 5; stroke-dasharray: 277; stroke-dashoffset: 277;
+          animation: draw .6s ease-out forwards; }
+  .tick { fill: none; stroke: var(--ok); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+          stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .35s ease-out .5s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ring, .tick { animation: none; stroke-dashoffset: 0; } }
+  h1 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+  .sum { margin-top: 6px; color: var(--muted); font-size: 18px; }
+  .card { margin-top: 28px; background: var(--card); border-radius: 18px; padding: 20px 20px 18px; text-align: left;
+          box-shadow: 0 6px 24px rgba(0, 0, 0, .07); }
+  .title { font-size: 21px; font-weight: 700; line-height: 1.25; }
+  .when { margin-top: 2px; color: var(--muted); }
+  dl { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed var(--line);
+       display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; text-align: right; font-weight: 600; }
+  .none .badge { background: var(--line); }
+  .none .ring, .none .tick { stroke: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap" id="page">
+  <div class="badge" aria-hidden="true">
+    <svg viewBox="0 0 96 96"><circle class="ring" cx="48" cy="48" r="44"/><path class="tick" d="M29 49.5 L42.5 63 L68 35"/></svg>
+  </div>
+  <h1 id="head">Билет оплачен</h1>
+  <div class="sum" id="sum"></div>
+  <section class="card" id="card" hidden>
+    <div class="title" id="title"></div>
+    <div class="when" id="when"></div>
+    <dl id="rows"></dl>
+  </section>
+</main>
+<script>
+  // Данные билета приходят в адресе страницы: ?n=номер&t=спектакль&d=дата и время&z=зона&c=мест&s=сумма
+  const q = new URLSearchParams(location.search);
+  const get = (k) => (q.get(k) || "").trim();
+  const text = (id, value) => { document.getElementById(id).textContent = value; };
+  if (get("t")) {
+    if (get("s")) text("sum", get("s") + " руб.");
+    text("title", get("t"));
+    text("when", get("d"));
+    const rows = document.getElementById("rows");
+    [["Номер билета", get("n")], ["Зона зала", get("z")], ["Мест", get("c")]].forEach(([name, value]) => {
+      if (!value) return;
+      const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = name; dd.textContent = value; rows.append(dt, dd);
+    });
+    document.getElementById("card").hidden = false;
+  } else {
+    document.getElementById("page").classList.add("none");
+    document.querySelector(".tick").setAttribute("d", "M34 34 L62 62 M62 34 L34 62");
+    text("head", "Билет не найден");
+    document.title = "Билет не найден";
+  }
+</script>
+</body>
+</html>
